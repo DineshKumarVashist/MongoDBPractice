@@ -1,0 +1,11 @@
+//find all documents where class field does not exist
+
+db.students.find({class: {$exists: false } })
+
+
+//find all documents where age is not a valid number or where age is string
+
+db.students.find({age: {$type: "string" } })
+
+
+db.students.find({age: {$type: ["int",'double'] } })

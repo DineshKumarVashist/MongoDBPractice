@@ -1,0 +1,46 @@
+//to find students with age equal to 20
+
+db.students.find({age:{$eq:20}})
+
+//to find students with age not equal to 20
+
+db.students.find({age:{$ne:20}})
+
+db.students.find({class:{$ne:'BCA'}})
+
+
+//to find students with age not equal to 20
+
+db.students.find({age:{$ne:20}})
+
+//to find students with age greater than 20
+
+db.students.find({age:{$gt:20}})
+
+//to find students with age less than 20
+
+db.students.find({age:{$lt:20}})
+
+
+//to find students with age greater than or equal 20
+
+db.students.find({age:{$gte:20}})
+
+//to find students with age less than or equal 20
+
+db.students.find({age:{$lte:20}})
+
+//to find students with age is 20 or 21 or 22
+
+db.students.find({age:{$in:[20,21,22]}})
+
+//to find students with age is not 20 and 21 and 22
+
+db.students.find({age:{$nin:[20,21,22]}})
+
+//to update  all students where age is less then 20 set class as 12th
+
+db.students.updateMany(
+    {age:{$lt:20}},
+    {$set{class:"12th"}}
+)

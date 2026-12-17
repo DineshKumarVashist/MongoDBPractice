@@ -1,0 +1,14 @@
+//to update a document
+
+db.students.updateOne(
+    {__id : ObjectId('113131cadd32132434')},//filter command
+    {$set:{name: "dinesh changed"}}//object to update
+)
+
+//to update multiple document
+
+db.students.updateMany(
+    {class : 'Tenth'},
+    {$set:{class: "10th"}}
+)
+

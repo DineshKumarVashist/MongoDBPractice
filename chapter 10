@@ -1,0 +1,43 @@
+//to find all  document where class is BCA
+
+db.students.find({class:'BCA'})
+
+//tom find first document where class is BCA
+
+db.students.findOne({class:'BCA'})
+
+//if we want to see onlt a few fields from all fields we will use projection
+
+db.students.find({class:'BCA'},{name:1,age:1,_id:0})
+
+db.students.find({},{name:1,age:1,_id:0}) //this does not filter and only projection
+
+//note the second {} defines projection fields where 1 means select and 0 means do not select in projection
+
+//other way to projection
+
+db.students.find().projection({name:1,age:1,_id:0})
+
+//here first find have blank {} means all documents and second is projection 
+
+
+//to give no of records
+
+db.students.find().count()
+
+//to sort the documents
+
+db.students.find().sort({age:1})//sort according to age in ascending order
+
+db.students.find().sort({age:-1})//sort according to age in descending order
+
+db.students.find().sort({age:1,salary:-1})//sort according to age in ascending order and salary in descending
+
+
+//to show only 10 records
+
+db.students.find().limit(10)
+
+//to skip first 10 records and take next 20 records
+
+db.students.find().skpi(10).limit(20)

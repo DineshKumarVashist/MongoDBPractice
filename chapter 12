@@ -1,0 +1,19 @@
+//logical operators
+
+// $and , $or , $nor etc
+db.students.find({$and:[
+    {age:{$gt:20}},
+    {age:{$lt:25}}
+]})
+
+// logical operator with projection
+
+db.students.find({$and:[
+    {age:{$gt:20}},
+    {age:{$lt:25}}
+]}, {name: 1,age: 1, _id: 0})
+
+
+//find all documents where age is not greater than 20
+
+db.students.find({age: {$not: { $gt: 20 } } })

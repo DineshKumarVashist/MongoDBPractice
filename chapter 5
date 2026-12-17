@@ -1,0 +1,22 @@
+deepak//to create a document in a collection
+
+use "school"
+school>db.students.insertOne({
+    "name":"dinesh",
+    "age":20
+})
+
+//to create multiple data in a collection
+school>db.students.insertMany([
+    {
+    "name":"akhil",
+    "age":23
+    },
+    {
+    "name":"deepak",
+    "age":25
+    }
+])
+
+//to find all data in a collection
+school>db.students.find()

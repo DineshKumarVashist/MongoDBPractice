@@ -1,0 +1,24 @@
+//find all students where name contains "khan" by using regex
+db.students.find({name: {$regex: /khan/i } })
+
+
+//find all students where name starts with "A" by using regex
+db.students.find({name: {$regex: "^A" } })
+
+
+//find all students where name ends with "or" by using regex
+db.students.find({name: {$regex: "or$" } })
+
+//if we want to compare two fields of a document we need to use $expr operator
+
+//example to find the document from monthly budget collection where spent is more than budget
+
+db.students.find({$expr : {$gt: ["$spent","$budget"] } })// note: here fields which are compared should contain $
+
+//find all documents where price is 2 times of cost
+
+db.sales.find({$expr: {$gt: ["$price", {$multiply: ["$cost",2]} ] } })
+
+//find all documents where age is an even number
+
+db.students.find({age: {$mod: [2,0] }}) // here when age is devided by 2 it should give 0 as remainder hence even number

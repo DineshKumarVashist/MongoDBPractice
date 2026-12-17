@@ -1,0 +1,7 @@
+//to delete a document
+
+db.students.deleteOne({_id: ObjectId('`2111131377t2123t1')})
+
+//to delete multiple documents
+
+db.students.deleteMany({Subject: 'BCA'})

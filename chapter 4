@@ -1,0 +1,27 @@
+//To show all databases 
+
+show dbs
+
+//to create a database
+
+use "school" // it will create a database with name "school" if not exist or checkout if exists
+
+//to create a collection
+
+use "school"
+school>createCollection "students"
+
+//to rename a collection 
+
+school>db.students.renameCollection("student")
+
+//to drop a collection
+
+school>db.students.drop()
+
+//to drop a database
+
+school>db.dropDatabase()
+
+
+
