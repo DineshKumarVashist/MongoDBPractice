@@ -1,3 +1,8 @@
+//This chapter discusses about two important operators also known as element query operators $exists and $type
+//$exists operator is used to check the existence of an attribute in a mongo db collection record (document)
+//$type operator is used to check if the element is of a specific type like age should be of type int 
+//(to find wrong value of age we can use this operator with $type values like "string" and "decimal" etc)
+
 //find all documents where class field does not exist
 
 db.students.find({class: {$exists: false } })

@@ -1,0 +1,125 @@
+//$group Operator in aggregation pipeline
+
+//syntax 
+db.collection_name.aggregate([
+    {
+        $group : {
+            _id : {field_name},
+            custom_field1: {accumulator_exp},
+            custom_field2: {accumulator_exp}
+        }
+    }
+]) 
+
+//example to group all students with class and show count 
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            count : { $sum : 1 }
+        }
+    }          
+])
+
+//example 2 to find all students where age is greater than 20 and group them  with class and show count 
+db.students.aggregate([
+    {$match : { age : {$gt : 20 } } },
+    { 
+        $group : { 
+            _id : "class" ,
+            count : { $sum : 1 },
+            // we can use $count instead of sum as 
+            // count : { $count : {} }
+        }
+    },
+    { $sort : { count : 1}}       
+])
+
+//example 3 to group all students  with class see all students belonging to each group use $push operator
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            students : { $push : $name }
+        }
+    }  
+])
+
+//the above query will group all students on class and show students names (in array) for each group (class) 
+
+[
+    {_id: "Btech", students : ["dinesh", "deepak", "rahul"]},
+    {_id: "BCA", count :  ["akhil","rohit"]},
+    {_id: "Bsc" , count : ["Aaradhya","renu"]}
+]
+
+//example 4 to group all students  with class and see the whole record (instead of name only) use $$ROOT instead of $name
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            students : { $push : $$ROOT }
+            //there is another operator $addToSet which works like $push
+            //students : { $addToSet : $$ROOT }
+        }
+    }  
+])
+
+
+//example 5 to group all students  with class and see the maximum age of any student  in each class 
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            max_age : { $max : $age }
+            //we can check minimum age with $min operator
+            //min_age : { $min : $age }
+            //avg_age : { $avg : $age }
+        }
+    }  
+])
+
+//example 6 to group all students  with class and see the first student name  in each class 
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            first_student_name : { $first : $name }
+            //we can use $$ROOT to see the whole document and not just $name attribute
+            //first_student : { $first : $$ROOT }
+            //to see last student we use $last
+            //last_student : { $last : $$ROOT }
+        }
+    }  
+])
+
+
+//example 7 to group all students  with class and see the top student in each class after sorting with total_marks we use $top 
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            top_student : { $top : {
+                output : [ "$name, $age , $total_marks" ],
+                sortBy : { "total_marks" : 1 }
+            } }
+        }
+    }  
+])
+
+//example 8 to see top 5 students 
+db.students.aggregate([
+    { 
+        $group : { 
+            _id : "class" ,
+            top_student : { $topN : {
+                output : [ "$name, $age , $total_marks" ],
+                sortBy : { "total_marks" : 1 },
+                n : 5 //we use n as 5
+            } }
+        }
+    }  
+])
+
+//we have another operator $botton and $bottomN which works opposite to $top
+

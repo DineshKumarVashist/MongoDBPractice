@@ -1,0 +1,55 @@
+//$lookup Operator in aggregation pipeline works similar to join in RDBMS tables to get data from two collections by matching fields
+
+//syntax 
+db.collection_1.aggregate([
+    {
+        $lookup : {
+            from : collection_2,
+            localField: local_field_name,
+            foreignField: foreign_field_name,
+            as: ""
+        }
+    }
+]) 
+
+//example we have two collections library which has bookId, bookName and studentId (the is of student to which the book is assigned)
+//we have another collection student with fields Id , studentName and studentClass
+//now we want to the details of student to which each book in the library is assigned to 
+//for this we need to join library collection (primary table) and student collection (foreign collection)
+db.library.aggregate([
+    { 
+        $lookup : { 
+            from : "students" ,
+            localField : "student_id",
+            foreignField : "_id",
+            as : "StudentRecord"
+        }
+    }          
+])
+
+//the output of $lookup operator would be data of each book along with data of Students to which the book is assigned in the for of an array
+
+[
+    {_id : 1, bookName : "Hindi" , studentId : 101 , StudentRecord : [{ _id : 101 , name : "dinesh" ,class : "BCA"}] },
+    {_id : 2, bookName : "English" , studentId : 103 , StudentRecord : [{ _id : 103 , name : "deepak" ,class : "BE"}] },
+    {_id : 3, bookName : "Science" , studentId : 105 , StudentRecord : [{ _id : 105 , name : "akhil" ,class : "BSC"}] }
+]
+
+// to merge data from both collections into a single data set we will use $replaceRoot operator with $mergeObjects
+
+db.library.aggregate([
+    { 
+        $lookup : { 
+            from : "students" ,
+            localField : "student_id",
+            foreignField : "_id",
+            as : "StudentRecord"
+        }
+    },
+    {
+        $replaceRoot : { newRoot : { $mergeObjects : [
+            { $arrayElemAt : ["$StudentRecord",0] },
+            "$$ROOT"
+        ]}}
+    }         
+])

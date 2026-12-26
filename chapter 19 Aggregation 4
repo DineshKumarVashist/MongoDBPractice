@@ -1,0 +1,65 @@
+//$bucket and $bucketAuto Operator is used to make grouping using some numeric ranges
+
+//syntax 
+db.collection_1.aggregate([
+    {
+        $bucket : {
+            groupBy : fieldName, //numeric field only
+            boundaries: [val1,val2,val3,val4], //it will make 3 ranges val1 to val2, val2 to val3 and val3 to val4
+            default: "other", // this will keep all records which does not fall in any range
+            output: {}
+        }
+    }
+]) 
+
+//example we have a student collection which contains student percentages 
+//we want to see the number of students under each range of percentage 
+db.library.aggregate([
+    { 
+        $bucket : { 
+            groupBy : "$percentage",
+            boundaries : [33,45,60,80,100],
+            default : "Fail Students",
+            output : {
+                count: { $sum : 1}
+            }
+        }
+    }          
+])
+
+//the output would be here each _id is nothing but range 
+[
+    {_id: 33 , count: 2},
+    {_id: 45 , count: 2},
+    {_id: 60 , count: 2},
+    {_id: 80 , count: 2},
+    {_id: 'Fail Student' , count: 1},
+]
+
+// if we do not want to specify manual ranges we can simply use $bucketAuto operator with the number of ranges which are required 
+// the $bucketAuto operator will automatically create n number of ranges by it self
+
+db.library.aggregate([
+    { 
+        $bucket : { 
+            groupBy : "$percentage",
+            buckets : 3 //note that boundaries will be replaced by buckets 3 means we need to divide whole data into 3 automatic ranges
+        }
+    }          
+])
+
+// if we do not want to group by percentage and get count and average percentage in each group manually
+
+db.library.aggregate([
+    { 
+        $bucket : { 
+            groupBy : "$percentage",
+            buckets : 3,
+            output : {
+                count : { $sum : 1}, //or use count : { $count : {} }
+                avg_percentage : { $avg : "$percentage"}
+                //
+            }
+        }
+    }          
+])

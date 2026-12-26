@@ -1,0 +1,53 @@
+//findOneAndUpdate this is used to find a document and update it with the data given 
+
+//signature
+db.collection_name.findAndUpdate(
+    { field : "value" },
+    { $set : { field1 : "updatedValue" , field2 : "updatedValue"} },
+    { Options } // options can be projection , sort , upsert etc
+)
+
+//example of findOneAndUpdate  
+
+db.students.findOneAndUpdate(
+    { name : "dinesh"},
+    { $set : { age : 25} },
+    {
+        projection : { name : 1, age : 1 , _id : 0 },
+        returnDocument: "after",
+        upsert : true
+    }
+)
+
+//findOneAndReplace()
+//this is similar to findOneAndUpdate but here we need to give all the details whereas in findOneAndUpdate we can give a subset of only
+//fields which we want to update.
+
+
+//findOneAndDelete()  
+//this is similar to deleteOne() but the difference is as follows
+//with deleteOne() the result is  {acknowledged : true, deletedCount : 1}
+
+//with findOneAndDelete we get the entire document with all fields
+{
+    field1 : "value",
+    field2 : "value",
+    field3 : "value"
+    .
+    .
+    . 
+}
+
+//there is one more difference b/w deleteOne() and findOneAndDelete() 
+// in findOneAndDelete() we can pass a second argument which defines options like sort, projection 
+// so syntex would be 
+
+db.collection_name.findOneAndDelete({ field1 : "value"}, { Options }) 
+
+//example we want to delete a student with name "dinesh" and in the result we just want to see "name" field
+//there are multiple syudent with name "dinesh" so we would sort with age and delete the first (one with lowest age value)
+
+db.students.findOneAndDelete(
+    {name : "dinesh"},
+    {projection : {name : 1} , sort : { age : 1}}
+)

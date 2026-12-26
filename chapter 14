@@ -1,3 +1,9 @@
+//Evaluation query operator are used to do advance searches 
+//$regex , $expr , $mod , $jsonschema
+//$regex =>  to find with pattern
+//$expr => to compare two fields of same document ex: spend with budget
+//$mod => to compare reminder by dividing a field with a number and checking with a remainder
+
 //find all students where name contains "khan" by using regex
 db.students.find({name: {$regex: /khan/i } })
 

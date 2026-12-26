@@ -1,0 +1,74 @@
+//aggregation pipe line are used to do complex searching in multiple stages where each step acts as input to next step 
+// it contains operators like $match, $count, $sort , $sortByCount , $project, $limit , $skip, $sample etc
+
+//syntax 
+db.collection_name.aggregate([
+
+]) 
+
+//example
+db.students.aggregate([
+    { $match : { age : { $gt : 20} } },            //stage 1
+    { $sort : { age : 1 } },                       //stage 2
+    { $project : { name : 1,class : 1, _id : 0 }}  //stage 3
+])
+
+//example 2
+db.students.aggregate([
+    { $match : { $and: [{ age : { $gt : 20} },{ class : "BCA"}] } }, //stage 1
+    { $count : { "names" } }                     //stage 2
+])
+//the above query searches the student with age  > 20 and class "BCA" and in output gives count
+
+//example 3 to see the actual students with ascending order of age and then name
+db.students.aggregate([
+    { $match : { $and: [{ age : { $gt : 20} },{ class : "BCA"}] } }, //stage 1
+    { $sort : { age : 1, name : 1 } }                     //stage 2
+])
+
+//example 4 to select only required fields we will use $projection in stage 3 
+db.students.aggregate([
+    { $match : { $and: [{ age : { $gt : 20} },{ class : "BCA"}] } }, //stage 1
+    { $sort : { age : 1, name : 1 } },                   //stage 2
+    { $projection : { name : 1, Class : 1 , _id : 0}}
+])
+
+//example 5 we can create a custom field depending on a condition in $projection
+db.students.aggregate([
+    { $sort : { age : 1, name : 1 } },                   //stage 2
+    { $projection : { name : 1, Class : 1 , _id : 0 , isStudentMinor : { $lt : [$age, 18] } } }
+])
+
+//example 6 to sort all records by class and show count students in each class
+db.students.aggregate[
+    {$sortByCount : "$class"}
+] 
+
+// results would be
+[
+    {_id: "Btech", count : 3},
+    {_id: "BCA", count :  3},
+    {_id: "Bsc" , count : 2}
+]
+
+//use $limit operator to see only n number of records 
+db.students.aggregate([
+    { $match : { $and: [{ age : { $gt : 20} },{ class : "BCA"}] } }, //stage 1
+    { $sort : { age : 1, name : 1 } },                   //stage 2
+    { $projection : { name : 1, Class : 1 , _id : 0}},
+    { $limit : 2 }
+])
+
+//use $limit with $skip operator to see only n number of records 
+db.students.aggregate([
+    { $match : { $and: [{ age : { $gt : 20} },{ class : "BCA"}] } }, //stage 1
+    { $sort : { age : 1, name : 1 } },                   //stage 2
+    { $projection : { name : 1, Class : 1 , _id : 0}},
+    { $skip : 2 },
+    { $limit : 2 }
+])
+
+//to find random n number of records use $sample operator with size attribute
+db.students.aggregate([
+    { $sample : { size : 5 } }, //it will find any 5 random records
+])
