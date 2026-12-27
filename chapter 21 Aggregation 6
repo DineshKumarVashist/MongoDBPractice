@@ -1,0 +1,52 @@
+//$out amd $merge and $unionWith aggregation operators
+
+//$out operator is used to filter data from a collection and put it into another new collection
+
+//example 1 
+// i want to find and place students with age > 21 and put this into a new collection
+
+db.students.aggregate([
+    { $match : { "age" : { $gt : 20 } } },
+    { $out : "valid_students"} //this will create a new document with name "valid_students" and put all students 
+    //from students collection with age greater than 21 into it
+])
+
+//example 2 
+// i want to group all students by class name and put their names into a new field "students" 
+
+ db.students.aggregate([
+    { $group : { _id : "$class" , students : { $push : "$name"} } },
+    { $out : "class+_data"} //this will create a new document with name "class_data" and put all students 
+    //grouped by class name into it
+])
+
+// $merge operator is used to join data from two  collections
+// example 3 
+// we have two collections student and personal which respectively contains student and personal information 
+// student : { id , name , class } , personal : { id , city , phone }
+// we want to merge data from these two tables on the bases of common field "id"
+
+// the final output shoud be { id ,name , class , city , phone }
+
+ db.students.aggregate([
+    { $merge : {
+        into : "personal",
+        on : "id",
+        whenMatched : "merge",
+        whenNotMatched : "insert" //if not matched then insert data from student into final output
+    }}
+])
+
+//$unionWith operator is used to put data from two collections on top and bottom 
+// example 4
+// we have two collections
+// customers {id , name , city }  and suppliers { id , name, city}
+
+// we want to see all data from these two collections one below the other ie customers data on top and then suppliers data 
+// into a single output
+
+ db.customers.aggregate([
+    { $unionWith : {
+        coll : "suppliers", // here "coll" means second collection name
+    }}
+])

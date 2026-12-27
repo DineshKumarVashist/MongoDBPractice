@@ -1,0 +1,66 @@
+//$facet amd $fill aggregation operators
+
+//$facet operator is used to do multiple complex searches in a single aggreagation query which gives different types of result set 
+//at same time
+
+//example 1 
+// i want to 
+// 1. find highest marks in student collection 
+// 2. count no of students in each class
+
+// this is a perfect example of the scenarios where $facet operator is used. both the requirements
+// are not related to each other and are complex and want a different result set 
+// but we want the result to be produced using single query 
+
+db.students.aggregate([
+   {
+    $facet : {
+        topMarks : [
+            { $project : { topMarks : { $max : "$marks" } } }
+        ],
+        classWiseStudents : [
+            { $group : { _id : "$class" , count : { $sum : 1 } } },
+            { $sort : { count : -1}}
+        ]
+    }
+   }
+])
+
+// example 2 
+// i have a collection sales,  i want to find top 3 products with higest sales and also find total revenue for all products 
+db.students.aggregate([
+   {
+    $facet : {
+        topProducts : [
+            { $group : { _id : "$product", totalSales : { $sum : { $multiply : ["$price","$quantity"] } } } },
+            { $sort : { totalSales : -1 }},
+            { $limit : 3 }
+        ],
+        totalRevenue : [
+            { $group : { _id : null , totalRevenue : { $sum : { $multiply : ["$price","$quantity"] } } } }
+            //note here we have used _id as null for grouping since we want all records as a single group 
+        ],
+        salesByRegion : [
+             { $group : { _id : "$region" , count : { $sum : 1} } },
+             { $sort : { count : -1}}
+        ]
+    }
+   }
+])
+
+// $fill operator 
+// this operator is used to fill missing values in a collection document for a certain field
+
+db.students.aggregate([
+   {
+    $fill : {
+        output :  {
+            "marks" : { value : 0 } // here we are passing manual 0 as the value which we want to fill 
+            //we can fill output in two more ways
+            //"marks" : { method : "locf" } // it will take value from previour document
+            //"marks" : { method : "linear" } // it will take value as an average of previous and next document
+        }
+    }
+   }
+])
+

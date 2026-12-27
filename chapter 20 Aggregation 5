@@ -1,0 +1,111 @@
+//$addFields amd $unwind aggregation operators
+
+//$addFields operator syntax
+//$addFields operator is used to add some custom fields in the query result
+
+//example 1 suppose we have a student collection with document structure as 
+{
+    _id : 1,
+    firstName : 'Akshay',
+    lastName : 'Kumar',
+    marks : [54,75,84]
+}
+
+//if we want combine first name and last name into a new field fullName and also
+//create a new field "totalMarks" which is a sum of all marks in "marks" array.
+
+
+
+ db.students.aggregate([
+    {
+        $addFields : {
+            fullName : { $concat : ["$firstName" , " " , "$lastName" ]}, 
+            totalMarks : { $sum : "$marks"}
+        }
+    }
+]) 
+
+// the above query will keep existing fields and add two new fields into each document of student collection.
+// the difference between $addFields and $project operator is that $project operator by default removes all other fields 
+// but $addFields only add new fields and keep existing fields also by default.
+
+
+//example 2 
+//if we want to see new fields and remove certain old fields the quey would use $$REMOVE as follow
+
+ db.students.aggregate([
+    {
+        $addFields : {
+            fullName : { $concat : ["$firstName" , " " , "$lastName" ]}, 
+            totalMarks : { $sum : "$marks"},
+            firstName : "$$REMOVE",
+            lastName : "$$REMOVE"
+        }
+    }
+]) 
+
+//example 3
+//if we want to remove city field only if its value is null 
+
+ db.students.aggregate([
+    {
+        $addFields : {
+            fullName : { $concat : ["$firstName" , " " , "$lastName" ]}, 
+            totalMarks : { $sum : "$marks"},
+            firstName : "$$REMOVE",
+            lastName : "$$REMOVE",
+            "profile.age" : 40, //this will add a custom field with type object and assign age : 40 as a property
+            city : {
+                $ifNull : [ $city , "$$REMOVE" ]
+            },
+            //if we want to remove city attribute only if the city  value is 'Delhi' we will use $cond operator
+             city : {
+                $cond : {
+                    if : { $eq : ["$city", "Delhi"]},
+                    then : "$$REMOVE",
+                    else : "$city" //if city is other than "Delhi" assign its value to new field city
+                }
+            },
+        }
+    }
+]) 
+
+//example 4
+//if we want to add one more value in marks array for each student
+
+ db.students.aggregate([
+    {
+        $addFields : {
+            fullName : { $concat : ["$firstName" , " " , "$lastName" ]},
+            firstName : "$$REMOVE",
+            lastName : "$$REMOVE",
+            "profile.age" : 40, 
+            marks : { $concatArrays : ["$marks" , [70]] },// this will add 70 as the last marks in marks arrau of each student document
+            
+        }
+    }
+]) 
+
+
+//example 5 $unwind operator
+// his operator is used to create multiple documents from one document with each value taken from
+// an attribute value which contains multiples values in array
+
+{
+    _id : 1,
+    product : 'Shirt',
+    sizes : ['S', 'M' , 'L']
+}
+
+//the required output is 
+
+[{ _id : 1 ,product : 'shirt' , sizes : 'S'},
+{ _id : 1 ,product : 'shirt' , sizes : 'S'},
+{ _id : 1 ,product : 'shirt' , sizes : 'S'}]
+
+
+//if we use $unwind operator for this type of requirement
+
+db.students.aggregate([
+    { $unwind : "$sizes"}
+])
